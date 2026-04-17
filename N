@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard: Pork Carcass Balancing</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; margin: 0; padding: 20px; color: #333; }
+        .dashboard-wrapper { max-width: 1200px; margin: 0 auto; }
+        .header { background-color: #0f172a; color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 24px; font-weight: 600; }
+        .header p { margin: 5px 0 0 0; font-size: 14px; color: #94a3b8; }
+        
+        /* KPI Section */
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+        .kpi-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 5px solid #2563eb; }
+        .kpi-card.warning { border-left-color: #ef4444; }
+        .kpi-title { font-size: 13px; color: #64748b; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+        .kpi-value { font-size: 28px; font-weight: bold; color: #0f172a; }
+        .kpi-sub { font-size: 12px; margin-top: 5px; }
+        .text-green { color: #16a34a; } .text-red { color: #ef4444; }
+
+        /* Chart Section */
+        .chart-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .card-title { font-size: 16px; font-weight: 600; color: #0f172a; margin-bottom: 15px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+        
+        /* Table Section */
+        table { width: 100%; border-collapse: collapse; font-size: 14px; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e2e8f0; }
+        th:first-child, td:first-child { text-align: left; }
+        th { background-color: #f8fafc; color: #475569; font-weight: 600; }
+        .status-over { background-color: #dcfce7; color: #166534; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+        .status-under { background-color: #fee2e2; color: #991b1b; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-wrapper">
+    <div class="header">
+        <div>
+            <h1>Carcass Balance Executive Dashboard</h1>
+            <p>Data updated: April 16, 2026 | Region: Northeast (Isan) & National</p>
+        </div>
+    </div>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-title">Carcass Utilization Rate</div>
+            <div class="kpi-value">92.5%</div>
+            <div class="kpi-sub text-green">▲ 1.2% vs Last Month</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Whole Pig Profit Margin</div>
+            <div class="kpi-value">18.4%</div>
+            <div class="kpi-sub text-green">▲ Target: 18.0%</div>
+        </div>
+        <div class="kpi-card warning">
+            <div class="kpi-title">Unbalanced Inventory Value</div>
+            <div class="kpi-value">฿4.2M</div>
+            <div class="kpi-sub text-red">▼ ฿500k over limit (Slow-moving)</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-title">Equivalent Heads Sold</div>
+            <div class="kpi-value">12,450</div>
+            <div class="kpi-sub">Total balanced bodies cleared</div>
+        </div>
+    </div>
+
+    <div class="chart-grid">
+        <div class="card">
+            <div class="card-title">Production Yield vs Sales Mix (Variance Analysis)</div>
+            <canvas id="varianceChart" height="100"></canvas>
+        </div>
+        <div class="card">
+            <div class="card-title">Slow-Moving Stock by Cut (Days Sales Inventory)</div>
+            <canvas id="dsiChart" height="220"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Actionable Insights & Channel Allocation (Tons)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Pork Cut</th>
+                    <th>Status</th>
+                    <th>Inventory (Tons)</th>
+                    <th>Foodservice</th>
+                    <th>Horeca</th>
+                    <th>Industry</th>
+                    <th>Action Required</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>สามชั้น (Belly)</td>
+                    <td><span class="status-over">Oversold</span></td>
+                    <td>2.5</td>
+                    <td>15.0</td>
+                    <td>22.5</td>
+                    <td>5.0</td>
+                    <td>จำกัดโควต้า / ปรับราคาขึ้น</td>
+                </tr>
+                <tr>
+                    <td>สันคอ (Collar)</td>
+                    <td><span class="status-over">Oversold</span></td>
+                    <td>1.2</td>
+                    <td>12.0</td>
+                    <td>18.0</td>
+                    <td>2.0</td>
+                    <td>จำกัดโควต้ากลุ่ม Industry</td>
+                </tr>
+                <tr>
+                    <td>สะโพก (Ham)</td>
+                    <td><span class="status-under">Undersold</span></td>
+                    <td>18.5</td>
+                    <td>8.0</td>
+                    <td>5.0</td>
+                    <td>35.0</td>
+                    <td>ทำโปรโมชั่นผลักดันเข้าโรงงานแปรรูป (Industry)</td>
+                </tr>
+                <tr>
+                    <td>ขาหลัง (Hind Leg)</td>
+                    <td><span class="status-under">Undersold</span></td>
+                    <td>24.0</td>
+                    <td>4.0</td>
+                    <td>2.0</td>
+                    <td>18.0</td>
+                    <td>Bundle ขายพ่วงกับสามชั้นให้ Horeca</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    // Chart 1: Production vs Sales Mix
+    const ctx1 = document.getElementById('varianceChart').getContext('2d');
+    new Chart(ctx1, {
+        type: 'bar',
+        data: {
+            labels: ['สามชั้น', 'สันคอ', 'สันนอก', 'เนื้อแดง', 'สะโพก', 'ขาหลัง', 'เครื่องใน'],
+            datasets: [
+                {
+                    label: 'Production Yield (%)',
+                    data: [10, 8, 15, 20, 22, 15, 10],
+                    backgroundColor: '#cbd5e1'
+                },
+                {
+                    label: 'Sales Mix (%)',
+                    data: [14, 11, 15, 18, 16, 10, 7],
+                    backgroundColor: '#3b82f6'
+                }
+            ]
+        },
+        options: { responsive: true, scales: { y: { beginAtZero: true } } }
+    });
+
+    // Chart 2: DSI (Days Sales of Inventory)
+    const ctx2 = document.getElementById('dsiChart').getContext('2d');
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['สะโพก (Ham)', 'ขาหลัง (Hind Leg)', 'เนื้อแดง (Shoulder)', 'เครื่องใน (Offal)'],
+            datasets: [{
+                data: [15, 25, 8, 12],
+                backgroundColor: ['#f59e0b', '#ef4444', '#3b82f6', '#8b5cf6']
+            }]
+        },
+        options: { responsive: true, cutout: '70%', plugins: { legend: { position: 'bottom' } } }
+    });
+</script>
+
+</body>
+</html>
